@@ -222,6 +222,10 @@ class OpenAI extends BaseLLM {
     return !!model && (!!model.match(/^o[0-9]+/) || model.includes("gpt-5"));
   }
 
+  public isOSeriesModel(model?: string): boolean {
+    return !!model && !!model.match(/^o[0-9]+/);
+  }
+
   private isFireworksAiModel(model?: string): boolean {
     return !!model && model.startsWith("accounts/fireworks/models");
   }
@@ -573,7 +577,7 @@ class OpenAI extends BaseLLM {
     signal: AbortSignal,
     options: CompletionOptions,
   ): AsyncGenerator<ChatMessage> {
-    if (!this.isOSeriesOrGpt5Model(options.model)) {
+    if (!this.isOSeriesModel(options.model)) {
       return;
     }
 
@@ -624,7 +628,7 @@ class OpenAI extends BaseLLM {
     signal: AbortSignal,
     options: CompletionOptions,
   ): Promise<ChatMessage | ChatMessage[]> {
-    if (!this.isOSeriesOrGpt5Model(options.model)) {
+    if (!this.isOSeriesModel(options.model)) {
       // Minimal draft: only handle supported models for now
       return { role: "assistant", content: "" };
     }

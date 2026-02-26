@@ -1042,10 +1042,15 @@ export abstract class BaseLLM implements ILLM {
   }
 
   private canUseOpenAIResponses(options: CompletionOptions): boolean {
+    const isOSeriesModel =
+      typeof (this as any).isOSeriesModel === "function"
+        ? (this as any).isOSeriesModel(options.model)
+        : undefined;
     return (
       this.providerName === "openai" &&
       typeof (this as any)._streamResponses === "function" &&
-      (this as any).isOSeriesOrGpt5Model(options.model)
+      (isOSeriesModel ??
+        (this as any).isOSeriesOrGpt5Model?.(options.model))
     );
   }
 
